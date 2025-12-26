@@ -1,0 +1,166 @@
+***STEP 1: Install required tools (one-time)
+1️, Install AWS CLI
+
+Download and install:
+👉 https://aws.amazon.com/cli/
+aws --version
+------------------
+Install Terraform
+
+Download:
+👉 https://developer.hashicorp.com/terraform/downloads
+--------------------- 
+STEP-BY-STEP: Create IAM User 
+Step 1: Open IAM
+
+1.Login to AWS Console
+
+2.Search IAM
+
+3.Click Users
+
+4.Click Create user
+-------------------------
+
+Step 2: User details
+
+User name: terraform-user
+
+Click Next
+-------------------------
+
+Step 3: Permissions (VERY IMPORTANT)
+
+Choose:
+==>Attach policies directly
+
+For learning (safe but simple):
+Select AdministratorAcces
+Click Next → Create user
+---------------------------
+
+Step 4: Create Access Keys
+
+Open the created user
+
+Go to Security credentials
+
+Click Create access key
+
+Choose:
+
+Command Line Interface (CLI)
+
+Click Next → Create access key
+-----------------------------
+🧩 STEP 5: Configure AWS CLI
+aws configure
+
+Enter the commands
+
+AWS Access Key ID     : (paste from IAM)
+AWS Secret Access Key : (paste from IAM)
+Default region name   : ap-south-1
+Default output format : json
+
+-------------------------------
+🧩 STEP 2: Prepare VS Code
+1️, Open VS Code
+2️, Install Terraform extension
+
+Go to Extensions
+
+Search: HashiCorp Terraform
+
+Install
+-----------------------------
+🧩 STEP 3: Create Terraform project
+1️, Create folder
+
+mkdir terraform-ec2
+cd terraform-ec2
+---------------------------
+STEP 4: Create Terraform file
+
+In VS Code:
+
+Right click → New File
+
+Name: main.tf
+
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+# Provider - Mumbai
+provider "aws" {
+  alias  = "mumbai"
+  region = "ap-south-1"
+}
+
+# Provider - Virginia
+provider "aws" {
+  alias  = "virginia"
+  region = "us-east-1"
+}
+
+# EC2 in Mumbai
+resource "aws_instance" "mumbai_ec2" {
+  provider      = aws.mumbai
+  ami           = "ami-0f5ee92e2d63afc18"
+  instance_type = "t2.micro"
+
+  tags = {
+    Name = "TF-Mumbai-EC2"
+  }
+}
+
+# EC2 in Virginia
+resource "aws_instance" "virginia_ec2" {
+  provider      = aws.virginia
+  ami           = "ami-0c02fb55956c7d316"
+  instance_type = "t2.micro"
+
+  tags = {
+    Name = "TF-Virginia-EC2"
+  }
+}
+------------------------
+STEP 5: Terraform commands (IMPORTANT)
+Open VS Code Terminal
+(Ctrl + ~)
+
+1️, Initialize Terraform (first command always)
+terraform init
+
+2️, Check configuration
+terraform validate
+
+3️, Preview what Terraform will create
+terraform plan
+
+4️, Create EC2 instances
+terraform apply
+------------------------
+STEP 6: Verify
+
+Go to AWS Console:
+
+EC2 → Mumbai region
+
+EC2 → Virginia region
+----------------------------
+STEP 7: Delete resources (VERY IMPORTANT)
+terraform destroy
+----------------------------
+Terraform commands 
+
+terraform init	    Prepare Terraform
+terraform plan	    Show what will happen
+terraform apply	    Create resources
+terraform destroy   Delete resources
